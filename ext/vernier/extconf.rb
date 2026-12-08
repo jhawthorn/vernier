@@ -15,4 +15,11 @@ have_header("ruby/thread.h")
 have_func("pthread_setname_np")
 have_func("pthread_condattr_setclock")
 
+# Ways to get the OS thread id, in order of preference
+have_header("pthread_np.h")
+have_func("pthread_threadid_np", "pthread.h")          # macOS
+have_func("pthread_getthreadid_np", "pthread_np.h")    # FreeBSD
+have_func("getthrid", "unistd.h")                      # OpenBSD
+have_func("gettid", "unistd.h")                        # glibc >= 2.30, musl
+
 create_makefile("vernier/vernier")
