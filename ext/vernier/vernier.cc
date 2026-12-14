@@ -13,6 +13,12 @@
 
 #include <sys/time.h>
 #include <signal.h>
+#include <pthread.h>
+#include <unistd.h>
+#include <sys/syscall.h>
+#ifdef HAVE_PTHREAD_NP_H
+#include <pthread_np.h>
+#endif
 
 #include "vernier.hh"
 #include "timestamp.hh"
@@ -143,17 +149,21 @@ class SampleTranslator {
 
 typedef uint64_t native_thread_id_t;
 static native_thread_id_t get_native_thread_id() {
-#if defined(__APPLE__)
+#if defined(HAVE_PTHREAD_THREADID_NP)
     uint64_t thread_id;
     int e = pthread_threadid_np(pthread_self(), &thread_id);
     if (e != 0) rb_syserr_fail(e, "pthread_threadid_np");
     return thread_id;
-#elif defined(__FreeBSD__)
+#elif defined(HAVE_PTHREAD_GETTHREADID_NP)
     return pthread_getthreadid_np();
+#elif defined(HAVE_GETTHRID)
+    return getthrid();
+#elif defined(HAVE_GETTID)
+    return gettid();
+#elif defined(SYS_gettid)
+    return syscall(SYS_gettid);
 #else
-    // gettid() is only available as of glibc 2.30
-    pid_t tid = syscall(SYS_gettid);
-    return tid;
+#error "Don't know how to get the native thread id on this platform"
 #endif
 }
 
