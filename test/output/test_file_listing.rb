@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "tmpdir"
 
 class TestOutputFileListing < Minitest::Test
   describe "with a live profile" do
@@ -55,6 +56,25 @@ TEXT
       output = Vernier::Output::FileListing.new(@profile).output(template: "html")
       assert_includes output,
         " 24.5%   <details style=\"display:inline-block;vertical-align:top;\"><summary>examples/gvl_sleep.rb</summary>\n"
+    end
+
+    def test_html_output_escapes_filename
+      Dir.mktmpdir do |dir|
+        filename = File.join(dir, "<b>&\".rb")
+        File.write(filename, "foo\n")
+
+        profile = build_parsed_profile(
+          funcs: [["foo", filename]],
+          frames: [[0, 1]],
+          stacks: [[nil, 0]],
+          samples: [0],
+          weights: [1],
+        )
+
+        output = Vernier::Output::FileListing.new(profile).output(template: "html")
+        assert_includes output, "<summary>#{dir}/&lt;b&gt;&amp;&quot;.rb</summary>"
+        refute_includes output, "<b>"
+      end
     end
   end
 

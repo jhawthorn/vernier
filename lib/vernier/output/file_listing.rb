@@ -153,7 +153,7 @@ module Vernier
         output << "  SELF     FILE\n"
         relevant_files.sort_by {|k, v| -v.values.map(&:self).sum }.each do |filename, file_contents|
           tmpl = "<details style=\"display:inline-block;vertical-align:top;\"><summary>%s</summary>"
-          output << sprintf("% 5.1f%%   #{tmpl}\n", file_contents.values.map(&:self).sum * 100 / total.to_f, filename)
+          output << sprintf("% 5.1f%%   #{tmpl}\n", file_contents.values.map(&:self).sum * 100 / total.to_f, CGI.escapeHTML(filename))
           format_file_html(output, filename, relevant_files)
           output << "</details>\n"
         end
