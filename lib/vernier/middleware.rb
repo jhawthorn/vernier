@@ -24,7 +24,7 @@ module Vernier
         @app.call(env)
       end
       body = result.to_firefox(gzip: true)
-      filename = "#{request.path.gsub("/", "_")}_#{DateTime.now.strftime("%Y-%m-%d-%H-%M-%S")}.vernier.json.gz"
+      filename = "#{request.path.gsub(/[^A-Za-z0-9._-]/, "_")}_#{DateTime.now.strftime("%Y-%m-%d-%H-%M-%S")}.vernier.json.gz"
       headers = {
         "Content-Type" => "application/octet-stream",
         "Content-Disposition" => "attachment; filename=\"#{filename}\"",
