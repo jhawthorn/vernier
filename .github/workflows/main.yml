@@ -18,6 +18,7 @@ jobs:
           - "3.3"
           - "3.4"
           - "4.0"
+          - "4.1"
           - "head"
 
         os:
@@ -29,14 +30,14 @@ jobs:
 
         include:
           - os: ubuntu-latest
-            ruby: "4.0"
+            ruby: "4.1"
             mn_threads: 1
           - os: ubuntu-latest
             ruby: "head"
             mn_threads: 1
 
           - os: ubuntu-latest
-            ruby: "4.0"
+            ruby: "4.1"
             yjit: 1
           - os: ubuntu-latest
             ruby: "head"
